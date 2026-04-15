@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CV বানাও</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f6fa; }
+
+    .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+
+    h1 { color: #2c3e50; margin-bottom: 30px; text-align: center; }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #667eea;
+      margin-bottom: 20px;
+      font-size: 18px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 8px;
+    }
+
+    .form-group { margin-bottom: 15px; }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #555;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border 0.3s;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #667eea;
+      outline: none;
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+    .edu-item, .exp-item {
+      border: 2px dashed #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .add-btn {
+      background: #f0f2ff;
+      color: #667eea;
+      border: 2px dashed #667eea;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .templates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .template-option { cursor: pointer; text-align: center; }
+
+    .template-option input { display: none; }
+
+    .template-card {
+      border: 3px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px 10px;
+      transition: all 0.3s;
+    }
+
+    .template-option input:checked + .template-card {
+      border-color: #667eea;
+      background: #f0f2ff;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-size: 18px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📄 তোমার CV বানাও</h1>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Personal Info -->
+    <div class="card">
+      <h2>👤 Personal Information</h2>
+      <div class="row">
+        <div class="form-group">
+          <label>পুরো নাম *</label>
+          <input type="text" name="full_name" placeholder="যেমন: Md. Rahim Uddin" required>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" placeholder="rahim@gmail.com" required>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="text" name="phone" placeholder="01XXXXXXXXX" required>
+        </div>
+        <div class="form-group">
+          <label>LinkedIn (optional)</label>
+          <input type="url" name="linkedin" placeholder="linkedin.com/in/rahim">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" name="address" placeholder="Dhaka, Bangladesh">
+      </div>
+      <div class="form-group">
+        <label>Photo (optional)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+    </div>
+
+    <!-- Objective -->
+    <div class="card">
+      <h2>🎯 Career Objective</h2>
+      <div class="form-group">
+        <textarea name="objective" rows="3"
+          placeholder="আমি একজন passionate developer যিনি..."></textarea>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="card">
+      <h2>🎓 Education</h2>
+      <div id="edu-container">
+        <div class="edu-item">
+          <div class="row">
+            <div class="form-group">
+              <label>Degree</label>
+              <input type="text" name="degree" placeholder="BSc in CSE">
+            </div>
+            <div class="form-group">
+              <label>Institution</label>
+              <input type="text" name="institution" placeholder="BUET">
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <label>Year</label>
+              <input type="text" name="year" placeholder="2020-2024">
+            </div>
+            <div class="form-group">
+              <label>Result/GPA</label>
+              <input type="text" name="result" placeholder="3.80/4.00">
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addEducation()">
+        + আরো Education যোগ করো
+      </button>
+    </div>
+
+    <!-- Experience -->
+    <div class="card">
+      <h2>💼 Experience</h2>
+      <div id="exp-container">
+        <div class="exp-item">
+          <div class="row">
+            <div class="form-group">
+              <label>Position</label>
+              <input type="text" name="position" placeholder="Junior Developer">
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input type="text" name="company" placeholder="Tech BD Ltd.">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Duration</label>
+            <input type="text" name="duration" placeholder="Jan 2023 - Present">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" rows="2"
+              placeholder="কী কাজ করেছো..."></textarea>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addExperience()">
+        + আরো Experience যোগ করো
+      </button>
+    </div>
+
+    <!-- Skills -->
+    <div class="card">
+      <h2>⚡ Skills</h2>
+      <div class="form-group">
+        <label>Skills (comma দিয়ে আলাদা করো)</label>
+        <input type="text" name="skills"
+          placeholder="Python, Django, JavaScript, SQL, Git">
+      </div>
+    </div>
+
+    <!-- Template -->
+    <div class="card">
+      <h2>🎨 Template Choose করো</h2>
+      <div class="templates">
+        <label class="template-option">
+          <input type="radio" name="template" value="1" checked>
+          <div class="template-card">
+            <div style="font-size:30px">📋</div>
+            <strong>Classic</strong>
+            <p style="font-size:12px;color:#666">Traditional & Professional</p>
+          </div>
+        </label>
+        <label class="template-option">
+          <input type="radio" name="template" value="2">
+          <div class="template-card">
+            <div style="font-size:30px">✨</div>
+            <strong>Modern</strong>
+            <p style="font-size:12px;color:#666">Clean & Stylish</p>
+          </div>
+        </label>
+        <label class="template-option">
+          <input type="radio" name="template" value="3">
+          <div class="template-card">
+            <div style="font-size:30px">🎨</div>
+            <strong>Creative</strong>
+            <p style="font-size:12px;color:#666">Bold & Colorful</p>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn">
+      👁️ Preview দেখো →
+    </button>
+  </form>
+</div>
+
+<script>
+function addEducation() {
+  const html = `
+    <div class="edu-item">
+      <div class="row">
+        <div class="form-group">
+          <label>Degree</label>
+          <input type="text" name="degree" placeholder="HSC">
+        </div>
+        <div class="form-group">
+          <label>Institution</label>
+          <input type="text" name="institution" placeholder="Dhaka College">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Year</label>
+          <input type="text" name="year" placeholder="2018-2020">
+        </div>
+        <div class="form-group">
+          <label>Result</label>
+          <input type="text" name="result" placeholder="GPA 5.00">
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('edu-container').insertAdjacentHTML('beforeend', html);
+}
+
+function addExperience() {
+  const html = `
+    <div class="exp-item">
+      <div class="row">
+        <div class="form-group">
+          <label>Position</label>
+          <input type="text" name="position" placeholder="Intern">
+        </div>
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" name="company" placeholder="Company Name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Duration</label>
+        <input type="text" name="duration" placeholder="Jun 2022 - Dec 2022">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="2"></textarea>
+      </div>
+    </div>`;
+  document.getElementById('exp-container').insertAdjacentHTML('beforeend', html);
+}
+</script>
+</body>
+</html>

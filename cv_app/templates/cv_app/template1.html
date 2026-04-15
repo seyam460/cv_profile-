@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Arial', sans-serif; color: #333; }
+
+  .header {
+    background: #2c3e50;
+    color: white;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .photo {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+  }
+
+  .name { font-size: 26px; font-weight: bold; }
+  .contact { font-size: 13px; margin-top: 8px; opacity: 0.9; }
+
+  .body { padding: 25px 30px; }
+
+  .section { margin-bottom: 20px; }
+
+  .section-title {
+    color: #2c3e50;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 5px;
+    margin-bottom: 12px;
+  }
+
+  .item { margin-bottom: 12px; }
+  .item-header { display: flex; justify-content: space-between; }
+  .item-title { font-weight: bold; font-size: 14px; }
+  .item-sub { color: #666; font-size: 13px; }
+  .item-desc { font-size: 13px; margin-top: 4px; color: #555; }
+
+  .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    background: #eef0ff;
+    color: #2c3e50;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  .preview-actions {
+    text-align: center;
+    padding: 20px;
+    background: #f5f6fa;
+  }
+
+  .btn {
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 0 10px;
+    display: inline-block;
+  }
+
+  .btn-download {
+    background: #2c3e50;
+    color: white;
+  }
+
+  .btn-edit {
+    background: white;
+    color: #2c3e50;
+    border: 2px solid #2c3e50;
+  }
+
+  @media print {
+    .preview-actions { display: none; }
+  }
+</style>
+</head>
+<body>
+
+{% if not pdf %}
+<div class="preview-actions">
+  <a href="/create/" class="btn btn-edit">✏️ Edit করো</a>
+  <a href="/download/{{ cv.id }}/" class="btn btn-download">📥 PDF Download</a>
+</div>
+{% endif %}
+
+<!-- Header -->
+<div class="header">
+  {% if cv.photo %}
+  <img src="{{ cv.photo.url }}" class="photo">
+  {% endif %}
+  <div>
+    <div class="name">{{ cv.full_name }}</div>
+    <div class="contact">
+      📧 {{ cv.email }} &nbsp;|&nbsp;
+      📞 {{ cv.phone }} &nbsp;|&nbsp;
+      📍 {{ cv.address }}
+      {% if cv.linkedin %}<br>🔗 {{ cv.linkedin }}{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- Objective -->
+  {% if cv.objective %}
+  <div class="section">
+    <div class="section-title">Career Objective</div>
+    <p style="font-size:14px;">{{ cv.objective }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Education -->
+  <div class="section">
+    <div class="section-title">Education</div>
+    {% for edu in cv.educations.all %}
+    <div class="item">
+      <div class="item-header">
+        <div class="item-title">{{ edu.degree }}</div>
+        <div class="item-sub">{{ edu.year }}</div>
+      </div>
+      <div class="item-sub">{{ edu.institution }}
+        {% if edu.result %} | {{ edu.result }}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Experience -->
+  {% if cv.experiences.all %}
+  <div class="section">
+    <div class="section-title">Experience</div>
+    {% for exp in cv.experiences.all %}
+    <div class="item">
+      <div class="item-header">
+        <div class="item-title">{{ exp.position }}</div>
+        <div class="item-sub">{{ exp.duration }}</div>
+      </div>
+      <div class="item-sub">{{ exp.company }}</div>
+      {% if exp.description %}
+      <div class="item-desc">{{ exp.description }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Skills -->
+  <div class="section">
+    <div class="section-title">Skills</div>
+    <div class="skills-wrap">
+      {% for skill in cv.skills_list %}
+      <span class="skill-tag">{{ skill }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
